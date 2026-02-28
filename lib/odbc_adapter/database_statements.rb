@@ -39,6 +39,13 @@ module ODBCAdapter
       end
     end
 
+    # Rails 7.1 changed `select` to call `internal_exec_query` directly,
+    # bypassing `exec_query`.  Delegate to our implementation so ODBC
+    # queries go through the same code path.
+    def internal_exec_query(sql, name = 'SQL', binds = [], prepare: false, async: false, allow_retry: false) # rubocop:disable Lint/UnusedMethodArgument
+      exec_query(sql, name, binds, prepare: prepare)
+    end
+
     # Executes delete +sql+ statement in the context of this connection using
     # +binds+ as the bind substitutes. +name+ is logged along with
     # the executed +sql+ statement.
